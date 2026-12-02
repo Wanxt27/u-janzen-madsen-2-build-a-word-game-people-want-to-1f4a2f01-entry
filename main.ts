@@ -30,7 +30,9 @@ const DOSSIER_CAPS = {
 function copyTree(from: string, to: string): number {
   mkdirSync(to, { recursive: true });
   let files = 0;
-  for (const entry of readdirSync(from, { withFileTypes: true })) {
+  const entries = readdirSync(from, { withFileTypes: true });
+  entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const entry of entries) {
     const src = join(from, entry.name);
     const dst = join(to, entry.name);
     if (entry.isDirectory()) {
@@ -59,6 +61,7 @@ function main(): void {
   const dossier = buildDossier(outDir, DOSSIER_CAPS);
   writeFileSync(join(outDir, 'dossier.json'), dossier);
   const size = statSync(join(outDir, 'dossier.json')).size;
+  if (size === 0) throw new Error('wordweave: dossier.json came out empty, refusing to report success');
   console.log(
     `wordweave: ${gameFiles} game files, ${shotFiles} screenshots -> ${outDir} (dossier.json ${size} bytes)`,
   );
